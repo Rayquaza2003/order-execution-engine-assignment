@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: order-execution-engine
+    env: node
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      # Add your environment variables here:
+      # - key: DATABASE_URL
+      #   sync: false  # Set this in Render dashboard
+      # - key: REDIS_URL
+      #   sync: false  # Set this in Render dashboard
+    healthCheckPath: /health

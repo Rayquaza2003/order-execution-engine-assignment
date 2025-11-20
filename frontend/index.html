@@ -1,0 +1,1207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Execution Engine - Dashboard</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
+          sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .header {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .header h1 {
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        color: #666;
+      }
+
+      .main-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      .card {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .card h2 {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 1.3em;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        color: #555;
+        font-weight: 500;
+      }
+
+      .form-group input,
+      .form-group select {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #e0e0e0;
+        border-radius: 5px;
+        font-size: 14px;
+        transition: border-color 0.3s;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        width: 100%;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .status-log {
+        background: #f8f9fa;
+        border-radius: 5px;
+        padding: 15px;
+        max-height: 400px;
+        overflow-y: auto;
+        font-family: 'Courier New', monospace;
+        font-size: 12px;
+      }
+
+      .status-entry {
+        padding: 8px;
+        margin-bottom: 8px;
+        border-radius: 4px;
+        border-left: 4px solid #667eea;
+        background: white;
+      }
+
+      .status-entry.pending {
+        border-left-color: #ffc107;
+      }
+      .status-entry.routing {
+        border-left-color: #17a2b8;
+      }
+      .status-entry.building {
+        border-left-color: #6c757d;
+      }
+      .status-entry.submitted {
+        border-left-color: #007bff;
+      }
+      .status-entry.confirmed {
+        border-left-color: #28a745;
+      }
+      .status-entry.failed {
+        border-left-color: #dc3545;
+      }
+
+      .status-entry .time {
+        color: #999;
+        font-size: 10px;
+      }
+
+      .status-entry .status {
+        font-weight: bold;
+        text-transform: uppercase;
+        margin-right: 10px;
+      }
+
+      .order-list {
+        max-height: 400px;
+        overflow-y: auto;
+      }
+
+      .order-item {
+        padding: 20px;
+        margin-bottom: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .order-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .order-item h3 {
+        font-size: 16px;
+        margin-bottom: 12px;
+        color: #333;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .order-item .details {
+        font-size: 13px;
+        color: #666;
+        line-height: 1.6;
+      }
+
+      .order-item .detail-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        padding: 8px;
+        background: white;
+        border-radius: 4px;
+      }
+
+      .order-item .detail-label {
+        font-weight: 600;
+        color: #555;
+      }
+
+      .order-item .detail-value {
+        color: #333;
+      }
+
+      .dex-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-left: 10px;
+      }
+
+      .dex-badge.raydium {
+        background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+        color: white;
+        box-shadow: 0 2px 8px rgba(0, 212, 255, 0.3);
+      }
+
+      .dex-badge.meteora {
+        background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+        color: white;
+        box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+      }
+
+      .dex-info {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 10px;
+        display: none;
+      }
+
+      .dex-info.show {
+        display: block;
+      }
+
+      .dex-info h4 {
+        margin: 0 0 10px 0;
+        font-size: 14px;
+        opacity: 0.9;
+      }
+
+      .dex-info .dex-name {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 5px 0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .execution-details {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .execution-details .detail-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+        font-size: 12px;
+      }
+
+      .tx-hash {
+        font-family: 'Courier New', monospace;
+        font-size: 11px;
+        word-break: break-all;
+        background: rgba(0, 0, 0, 0.2);
+        padding: 5px 8px;
+        border-radius: 4px;
+        margin-top: 5px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        margin-left: 8px;
+      }
+
+      .badge.pending {
+        background: #ffc107;
+        color: #000;
+      }
+      .badge.routing {
+        background: #17a2b8;
+        color: white;
+      }
+      .badge.building {
+        background: #6c757d;
+        color: white;
+      }
+      .badge.submitted {
+        background: #007bff;
+        color: white;
+      }
+      .badge.confirmed {
+        background: #28a745;
+        color: white;
+      }
+      .badge.failed {
+        background: #dc3545;
+        color: white;
+      }
+
+      .connection-status {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 8px;
+      }
+
+      .connection-status.connected {
+        background: #28a745;
+      }
+      .connection-status.disconnected {
+        background: #dc3545;
+      }
+
+      @media (max-width: 768px) {
+        .main-content {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🚀 Order Execution Engine</h1>
+        <p>Submit market orders and watch real-time execution status</p>
+      </div>
+
+      <div class="main-content">
+        <!-- Order Submission Form -->
+        <div class="card">
+          <h2>Submit New Order</h2>
+
+          <!-- Bulk Submit Section -->
+          <div
+            style="
+              background: #f8f9fa;
+              padding: 15px;
+              border-radius: 8px;
+              margin-bottom: 20px;
+              border-left: 4px solid #667eea;
+            "
+          >
+            <h3 style="margin-bottom: 10px; font-size: 16px; color: #333">
+              🧪 Bulk Submit (Test Concurrent Processing)
+            </h3>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+              <input
+                type="number"
+                id="bulkOrderCount"
+                value="20"
+                min="1"
+                max="100"
+                style="width: 80px; padding: 8px; border: 2px solid #e0e0e0; border-radius: 5px"
+              />
+              <button
+                type="button"
+                class="btn"
+                id="bulkSubmitBtn"
+                style="flex: 1; min-width: 150px"
+              >
+                Submit Bulk Orders
+              </button>
+            </div>
+            <div id="bulkProgress" style="margin-top: 10px; display: none">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  margin-bottom: 5px;
+                  font-size: 12px;
+                  color: #666;
+                "
+              >
+                <span>Submitted: <strong id="bulkSubmitted">0</strong></span>
+                <span>Success: <strong id="bulkSuccess">0</strong></span>
+                <span>Failed: <strong id="bulkFailed">0</strong></span>
+              </div>
+              <div
+                style="
+                  width: 100%;
+                  height: 8px;
+                  background: #e0e0e0;
+                  border-radius: 4px;
+                  overflow: hidden;
+                "
+              >
+                <div
+                  id="bulkProgressBar"
+                  style="
+                    height: 100%;
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    width: 0%;
+                    transition: width 0.3s;
+                  "
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <form id="orderForm">
+            <div class="form-group">
+              <label for="tokenIn">Token In (Address)</label>
+              <input
+                type="text"
+                id="tokenIn"
+                value="So11111111111111111111111111111111111111112"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="tokenOut">Token Out (Address)</label>
+              <input
+                type="text"
+                id="tokenOut"
+                value="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="amountIn">Amount In</label>
+              <input type="number" id="amountIn" value="100" min="0.0001" step="0.0001" required />
+            </div>
+            <div class="form-group">
+              <label for="slippageTolerance">Slippage Tolerance (%)</label>
+              <input
+                type="number"
+                id="slippageTolerance"
+                value="1"
+                min="0"
+                max="100"
+                step="0.1"
+                required
+              />
+            </div>
+            <button type="submit" class="btn" id="submitBtn">Submit Order</button>
+          </form>
+        </div>
+
+        <!-- Status Updates -->
+        <div class="card">
+          <h2>
+            <span class="connection-status" id="wsStatus"></span>
+            Real-time Status Updates
+          </h2>
+
+          <!-- Queue Stats Display -->
+          <div
+            id="queueStats"
+            style="
+              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              color: white;
+              padding: 15px;
+              border-radius: 8px;
+              margin-bottom: 15px;
+              display: none;
+            "
+          >
+            <h3 style="margin: 0 0 10px 0; font-size: 14px; opacity: 0.9">📊 Queue Status</h3>
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 10px;
+                text-align: center;
+              "
+            >
+              <div>
+                <div style="font-size: 24px; font-weight: 700" id="queueWaiting">0</div>
+                <div style="font-size: 11px; opacity: 0.9">Waiting</div>
+              </div>
+              <div>
+                <div style="font-size: 24px; font-weight: 700" id="queueActive">0</div>
+                <div style="font-size: 11px; opacity: 0.9">Active</div>
+              </div>
+              <div>
+                <div style="font-size: 24px; font-weight: 700" id="queueCompleted">0</div>
+                <div style="font-size: 11px; opacity: 0.9">Completed</div>
+              </div>
+              <div>
+                <div style="font-size: 24px; font-weight: 700" id="queueFailed">0</div>
+                <div style="font-size: 11px; opacity: 0.9">Failed</div>
+              </div>
+            </div>
+            <div
+              style="
+                margin-top: 10px;
+                padding-top: 10px;
+                border-top: 1px solid rgba(255, 255, 255, 0.2);
+                font-size: 11px;
+                opacity: 0.9;
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  margin-bottom: 5px;
+                  align-items: center;
+                "
+              >
+                <div>
+                  <span>Concurrent: <strong id="queueConcurrent">0/10</strong></span>
+                  <span style="margin-left: 15px"
+                    >Rate: <strong id="queueRate">0/100</strong> per min</span
+                  >
+                </div>
+                <button
+                  id="clearQueueBtn"
+                  style="
+                    padding: 5px 12px;
+                    background: rgba(255, 255, 255, 0.2);
+                    border: 1px solid rgba(255, 255, 255, 0.3);
+                    border-radius: 4px;
+                    color: white;
+                    cursor: pointer;
+                    font-size: 11px;
+                    transition: background 0.2s;
+                  "
+                  onmouseover="this.style.background='rgba(255,255,255,0.3)'"
+                  onmouseout="this.style.background='rgba(255,255,255,0.2)'"
+                >
+                  Clear Queue
+                </button>
+              </div>
+              <div
+                style="
+                  width: 100%;
+                  height: 6px;
+                  background: rgba(0, 0, 0, 0.2);
+                  border-radius: 3px;
+                  overflow: hidden;
+                "
+              >
+                <div
+                  id="queueConcurrentBar"
+                  style="
+                    height: 100%;
+                    background: rgba(255, 255, 255, 0.8);
+                    width: 0%;
+                    transition: width 0.3s;
+                  "
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 10px; font-size: 12px; color: #666">
+            Watch your order progress: Pending → Routing → Building → Submitted → Confirmed
+          </div>
+          <div class="status-log" id="statusLog">
+            <div class="status-entry">
+              <span class="time">Waiting for order...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order History -->
+      <div class="card" style="margin-top: 20px">
+        <h2>Order History</h2>
+        <div class="order-list" id="orderList">
+          <p style="color: #999; text-align: center; padding: 20px">
+            No orders yet. Submit an order to see it here.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Auto-detect API base URL (works for both local and production)
+      const API_BASE = window.location.origin;
+      let currentOrderId = null;
+      let ws = null;
+      let queueStatsWs = null;
+      let bulkSubmitInProgress = false;
+
+      // WebSocket connection status
+      const wsStatus = document.getElementById('wsStatus');
+      wsStatus.classList.add('disconnected');
+
+      // Update queue stats from WebSocket data
+      function updateQueueStatsFromData(data) {
+        if (!data || !data.queue) return;
+
+        const queueData = data.queue;
+
+        // Show queue stats card
+        const queueStatsCard = document.getElementById('queueStats');
+        queueStatsCard.style.display = 'block';
+
+        // Update stats
+        document.getElementById('queueWaiting').textContent = queueData.waiting || 0;
+        document.getElementById('queueActive').textContent = queueData.active || 0;
+        document.getElementById('queueCompleted').textContent = queueData.completed || 0;
+        document.getElementById('queueFailed').textContent = queueData.failed || 0;
+
+        // Update utilization
+        if (queueData.utilization) {
+          document.getElementById('queueConcurrent').textContent = queueData.utilization.concurrent;
+          document.getElementById('queueRate').textContent = queueData.utilization.rateLimit;
+
+          // Update progress bar
+          const [active, max] = queueData.utilization.concurrent.split('/').map(Number);
+          const percent = (active / max) * 100;
+          document.getElementById('queueConcurrentBar').style.width = `${percent}%`;
+        }
+
+        // Add to status log if there are active/waiting orders
+        if (queueData.active > 0 || queueData.waiting > 0) {
+          const log = document.getElementById('statusLog');
+          const existingUpdate = log.querySelector('.queue-update');
+          if (existingUpdate) {
+            existingUpdate.remove();
+          }
+
+          const update = document.createElement('div');
+          update.className = 'status-entry queue-update';
+          update.innerHTML = `
+            <span class="time">[${new Date().toLocaleTimeString()}]</span>
+            <strong>Queue Status:</strong> 
+            ${queueData.active} processing concurrently, 
+            ${queueData.waiting} waiting in queue, 
+            ${queueData.completed} completed
+          `;
+          log.insertBefore(update, log.firstChild);
+        }
+      }
+
+      // Connect to queue stats WebSocket
+      function connectQueueStatsWebSocket() {
+        if (queueStatsWs && queueStatsWs.readyState === WebSocket.OPEN) {
+          return; // Already connected
+        }
+
+        // Auto-detect WebSocket URL (works for both local and production)
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${wsProtocol}//${window.location.host}/api/queue/stats/ws`;
+        queueStatsWs = new WebSocket(wsUrl);
+
+        queueStatsWs.onopen = () => {
+          console.log('[Frontend] Queue stats WebSocket connected');
+        };
+
+        queueStatsWs.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+
+            if (data.type === 'queue_stats') {
+              updateQueueStatsFromData(data);
+            } else if (data.type === 'connected') {
+              console.log('[Frontend] Queue stats WebSocket:', data.message);
+            }
+          } catch (error) {
+            console.error('[Frontend] Error parsing queue stats:', error);
+          }
+        };
+
+        queueStatsWs.onerror = (error) => {
+          console.error('[Frontend] Queue stats WebSocket error:', error);
+        };
+
+        queueStatsWs.onclose = () => {
+          console.log('[Frontend] Queue stats WebSocket closed');
+          // Reconnect after 2 seconds
+          setTimeout(connectQueueStatsWebSocket, 2000);
+        };
+      }
+
+      // Clear queue button
+      document.getElementById('clearQueueBtn')?.addEventListener('click', async () => {
+        if (
+          !confirm(
+            'Are you sure you want to clear all jobs from the queue? This will remove waiting, active, completed, and failed jobs.'
+          )
+        ) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE}/api/queue/clear`, {
+            method: 'POST',
+          });
+
+          const result = await response.json();
+
+          if (response.ok) {
+            addStatusLog(`Queue cleared: ${result.jobsRemoved} jobs removed`, 'confirmed', {});
+            // Queue stats will update automatically via WebSocket
+          } else {
+            addStatusLog('Failed to clear queue', 'failed', { error: result.error });
+          }
+        } catch (error) {
+          addStatusLog('Error clearing queue', 'failed', { error: error.message });
+        }
+      });
+
+      // Bulk order submission
+      document.getElementById('bulkSubmitBtn').addEventListener('click', async () => {
+        if (bulkSubmitInProgress) {
+          alert('Bulk submission already in progress!');
+          return;
+        }
+
+        const count = parseInt(document.getElementById('bulkOrderCount').value) || 20;
+        const bulkSubmitBtn = document.getElementById('bulkSubmitBtn');
+        const bulkProgress = document.getElementById('bulkProgress');
+        const bulkProgressBar = document.getElementById('bulkProgressBar');
+        const bulkSubmitted = document.getElementById('bulkSubmitted');
+        const bulkSuccess = document.getElementById('bulkSuccess');
+        const bulkFailed = document.getElementById('bulkFailed');
+
+        bulkSubmitInProgress = true;
+        bulkSubmitBtn.disabled = true;
+        bulkSubmitBtn.textContent = 'Submitting...';
+        bulkProgress.style.display = 'block';
+        bulkSubmitted.textContent = '0';
+        bulkSuccess.textContent = '0';
+        bulkFailed.textContent = '0';
+        bulkProgressBar.style.width = '0%';
+
+        // Ensure queue stats WebSocket is connected
+        if (!queueStatsWs || queueStatsWs.readyState !== WebSocket.OPEN) {
+          connectQueueStatsWebSocket();
+        }
+
+        let submitted = 0;
+        let success = 0;
+        let failed = 0;
+
+        addStatusLog(`Starting bulk submission of ${count} orders...`, 'pending', {});
+
+        // Submit all orders
+        const promises = [];
+        for (let i = 1; i <= count; i++) {
+          const orderData = {
+            type: 'market',
+            tokenIn: document.getElementById('tokenIn').value,
+            tokenOut: document.getElementById('tokenOut').value,
+            amountIn: parseFloat(document.getElementById('amountIn').value) + i, // Vary amount
+            slippageTolerance: parseFloat(document.getElementById('slippageTolerance').value) / 100,
+          };
+
+          promises.push(
+            fetch(`${API_BASE}/api/orders/execute`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify(orderData),
+            })
+              .then(async (response) => {
+                submitted++;
+                bulkSubmitted.textContent = submitted;
+                bulkProgressBar.style.width = `${(submitted / count) * 100}%`;
+
+                if (response.ok) {
+                  const result = await response.json();
+                  success++;
+                  bulkSuccess.textContent = success;
+                  addStatusLog(`Bulk order ${submitted}/${count} submitted`, 'pending', {
+                    orderId: result.orderId,
+                  });
+                  addOrderToHistory(result.orderId, orderData);
+                  return result;
+                } else {
+                  failed++;
+                  bulkFailed.textContent = failed;
+                  const error = await response.json();
+                  addStatusLog(`Bulk order ${submitted}/${count} failed`, 'failed', {
+                    error: error.error || 'Unknown error',
+                  });
+                }
+              })
+              .catch((error) => {
+                submitted++;
+                failed++;
+                bulkSubmitted.textContent = submitted;
+                bulkFailed.textContent = failed;
+                bulkProgressBar.style.width = `${(submitted / count) * 100}%`;
+                addStatusLog(`Bulk order ${submitted}/${count} error`, 'failed', {
+                  error: error.message,
+                });
+              })
+          );
+
+          // Small delay to avoid overwhelming the server
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+
+        // Wait for all submissions to complete
+        try {
+          await Promise.all(promises);
+        } catch (error) {
+          console.error('Error in bulk submission:', error);
+          addStatusLog('Bulk submission encountered errors', 'failed', { error: error.message });
+        }
+
+        addStatusLog(
+          `Bulk submission complete: ${success} successful, ${failed} failed`,
+          success === count ? 'confirmed' : 'failed',
+          {}
+        );
+
+        // Reset button state
+        bulkSubmitBtn.disabled = false;
+        bulkSubmitBtn.textContent = 'Submit Bulk Orders';
+        bulkSubmitInProgress = false;
+
+        console.log(
+          `[Bulk Submit] Completed: ${submitted} submitted, ${success} success, ${failed} failed`
+        );
+      });
+
+      // Order form submission
+      document.getElementById('orderForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+
+        const orderData = {
+          type: 'market',
+          tokenIn: document.getElementById('tokenIn').value,
+          tokenOut: document.getElementById('tokenOut').value,
+          amountIn: parseFloat(document.getElementById('amountIn').value),
+          slippageTolerance: parseFloat(document.getElementById('slippageTolerance').value) / 100,
+        };
+
+        try {
+          const response = await fetch(`${API_BASE}/api/orders/execute`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(orderData),
+          });
+
+          const result = await response.json();
+
+          if (response.ok) {
+            currentOrderId = result.orderId;
+            addStatusLog('Order submitted', 'pending', `Order ID: ${currentOrderId}`);
+            connectWebSocket(currentOrderId);
+            addOrderToHistory(result.orderId, orderData);
+          } else {
+            addStatusLog('Order submission failed', 'failed', result.error || 'Unknown error');
+          }
+        } catch (error) {
+          addStatusLog('Network error', 'failed', error.message);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Order';
+        }
+      });
+
+      // Connect to WebSocket for status updates
+      function connectWebSocket(orderId) {
+        // Close existing connection
+        if (ws) {
+          ws.close();
+        }
+
+        // Auto-detect WebSocket URL (works for both local and production)
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${wsProtocol}//${window.location.host}/api/orders/${orderId}/status`;
+        ws = new WebSocket(wsUrl);
+
+        wsStatus.classList.remove('connected', 'disconnected');
+        wsStatus.classList.add('disconnected');
+
+        ws.onopen = () => {
+          wsStatus.classList.remove('disconnected');
+          wsStatus.classList.add('connected');
+          addStatusLog('WebSocket connected', 'pending', 'Waiting for status updates...');
+        };
+
+        ws.onmessage = (event) => {
+          const update = JSON.parse(event.data);
+
+          if (update.status === 'connected') {
+            return; // Ignore connection confirmation
+          }
+
+          const message = update.message || update.error || 'Status update';
+          addStatusLog(message, update.status, update);
+
+          // Update order status in history
+          if (update.orderId) {
+            updateOrderStatus(update.orderId, update.status, update);
+          }
+        };
+
+        ws.onerror = (error) => {
+          addStatusLog('WebSocket error', 'failed', 'Connection error occurred');
+        };
+
+        ws.onclose = () => {
+          wsStatus.classList.remove('connected');
+          wsStatus.classList.add('disconnected');
+          addStatusLog('WebSocket disconnected', 'failed', 'Connection closed');
+        };
+      }
+
+      // Add status log entry
+      function addStatusLog(message, status, data) {
+        const log = document.getElementById('statusLog');
+        const entry = document.createElement('div');
+        entry.className = `status-entry ${status}`;
+
+        const time = new Date().toLocaleTimeString();
+        let content = `<span class="time">[${time}]</span> <span class="status">${status.toUpperCase()}</span> ${message}`;
+
+        // Show DEX selection prominently
+        if (data.selectedDex) {
+          const dexClass = data.selectedDex.toLowerCase();
+          content += `<br><strong>🏦 Selected DEX: <span class="dex-badge ${dexClass}">${data.selectedDex}</span></strong>`;
+        }
+
+        if (data.executionPrice) {
+          content += `<br><small>💰 Execution Price: ${data.executionPrice.toFixed(6)}</small>`;
+        }
+
+        if (data.txHash) {
+          content += `<br><small>🔗 TX Hash: ${data.txHash.substring(0, 30)}...</small>`;
+        }
+
+        if (data.error) {
+          content += `<br><small style="color: #dc3545;">❌ Error: ${data.error}</small>`;
+        }
+
+        entry.innerHTML = content;
+        log.insertBefore(entry, log.firstChild);
+
+        // Keep only last 20 entries
+        while (log.children.length > 20) {
+          log.removeChild(log.lastChild);
+        }
+      }
+
+      // Add order to history
+      function addOrderToHistory(orderId, orderData) {
+        const orderList = document.getElementById('orderList');
+
+        // Remove "no orders" message
+        if (orderList.querySelector('p')) {
+          orderList.innerHTML = '';
+        }
+
+        const orderItem = document.createElement('div');
+        orderItem.className = 'order-item';
+        orderItem.id = `order-${orderId}`;
+        orderItem.innerHTML = `
+                <h3>
+                  Order ${orderId.substring(0, 8)}...
+                  <span class="badge pending">pending</span>
+                </h3>
+                <div class="details">
+                  <div class="detail-row">
+                    <span class="detail-label">Swap:</span>
+                    <span class="detail-value">${orderData.amountIn} ${orderData.tokenIn.substring(0, 8)}... → ${orderData.tokenOut.substring(0, 8)}...</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="detail-label">Slippage:</span>
+                    <span class="detail-value">${(orderData.slippageTolerance * 100).toFixed(1)}%</span>
+                  </div>
+                  <div class="dex-info" id="dex-info-${orderId}">
+                    <h4>Selected Execution Platform</h4>
+                    <div class="dex-name" id="dex-name-${orderId}">Comparing DEXs...</div>
+                    <div class="execution-details" id="exec-details-${orderId}"></div>
+                  </div>
+                </div>
+            `;
+        orderList.insertBefore(orderItem, orderList.firstChild);
+      }
+
+      // Update order status in history
+      function updateOrderStatus(orderId, status, data) {
+        const orderItem = document.getElementById(`order-${orderId}`);
+        if (!orderItem) return;
+
+        // Update status badge
+        const badge = orderItem.querySelector('.badge');
+        if (badge) {
+          badge.className = `badge ${status}`;
+          badge.textContent = status;
+        }
+
+        // Show DEX info when selected
+        if (data.selectedDex) {
+          const dexInfo = document.getElementById(`dex-info-${orderId}`);
+          const dexName = document.getElementById(`dex-name-${orderId}`);
+          const execDetails = document.getElementById(`exec-details-${orderId}`);
+
+          if (dexInfo && dexName) {
+            dexInfo.classList.add('show');
+            const dexClass = data.selectedDex.toLowerCase();
+            dexName.innerHTML = `<span class="dex-badge ${dexClass}">${data.selectedDex}</span>`;
+
+            // Add execution details
+            if (execDetails) {
+              let detailsHTML = '';
+
+              if (data.executionPrice) {
+                detailsHTML += `
+                  <div class="detail-item">
+                    <span>Execution Price:</span>
+                    <span><strong>${data.executionPrice.toFixed(6)}</strong></span>
+                  </div>
+                `;
+              }
+
+              if (data.amountOut) {
+                detailsHTML += `
+                  <div class="detail-item">
+                    <span>Amount Out:</span>
+                    <span><strong>${data.amountOut.toFixed(4)}</strong></span>
+                  </div>
+                `;
+              }
+
+              if (data.txHash) {
+                detailsHTML += `
+                  <div class="tx-hash">
+                    <strong>Transaction Hash:</strong><br>
+                    ${data.txHash}
+                  </div>
+                `;
+              }
+
+              execDetails.innerHTML = detailsHTML;
+            }
+          }
+        }
+
+        // Update status in details if needed
+        if (status === 'confirmed' || status === 'failed') {
+          const details = orderItem.querySelector('.details');
+          if (details && !details.querySelector('.final-status')) {
+            const statusRow = document.createElement('div');
+            statusRow.className = 'detail-row final-status';
+            statusRow.innerHTML = `
+              <span class="detail-label">Final Status:</span>
+              <span class="detail-value"><strong>${status.toUpperCase()}</strong></span>
+            `;
+            details.appendChild(statusRow);
+          }
+        }
+      }
+
+      // Load order history on page load
+      async function loadOrderHistory() {
+        try {
+          const response = await fetch(`${API_BASE}/api/orders?limit=20`);
+          if (!response.ok) {
+            throw new Error('Failed to load orders');
+          }
+
+          const orders = await response.json();
+
+          if (orders.length === 0) {
+            return; // Keep the "No orders yet" message
+          }
+
+          const orderList = document.getElementById('orderList');
+          orderList.innerHTML = ''; // Clear the "no orders" message
+
+          // Display orders (newest first)
+          orders.forEach((order) => {
+            const orderData = {
+              amountIn: order.amountIn,
+              tokenIn: order.tokenIn,
+              tokenOut: order.tokenOut,
+              slippageTolerance: order.slippageTolerance,
+            };
+
+            const orderItem = document.createElement('div');
+            orderItem.className = 'order-item';
+            orderItem.id = `order-${order.id}`;
+            orderItem.innerHTML = `
+              <h3>
+                Order ${order.id.substring(0, 8)}...
+                <span class="badge ${order.status}">${order.status}</span>
+              </h3>
+              <div class="details">
+                <div class="detail-row">
+                  <span class="detail-label">Swap:</span>
+                  <span class="detail-value">${order.amountIn} ${order.tokenIn.substring(0, 8)}... → ${order.tokenOut.substring(0, 8)}...</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">Slippage:</span>
+                  <span class="detail-value">${(order.slippageTolerance * 100).toFixed(1)}%</span>
+                </div>
+                ${
+                  order.selectedDex
+                    ? `
+                  <div class="dex-info show" id="dex-info-${order.id}">
+                    <h4>Selected Execution Platform</h4>
+                    <div class="dex-name" id="dex-name-${order.id}">
+                      <span class="dex-badge ${order.selectedDex.toLowerCase()}">${order.selectedDex}</span>
+                    </div>
+                    <div class="execution-details" id="exec-details-${order.id}">
+                      ${
+                        order.executionPrice
+                          ? `
+                        <div class="detail-item">
+                          <span>Execution Price:</span>
+                          <span><strong>${order.executionPrice.toFixed(6)}</strong></span>
+                        </div>
+                      `
+                          : ''
+                      }
+                      ${
+                        order.amountOut
+                          ? `
+                        <div class="detail-item">
+                          <span>Amount Out:</span>
+                          <span><strong>${order.amountOut.toFixed(4)}</strong></span>
+                        </div>
+                      `
+                          : ''
+                      }
+                      ${
+                        order.txHash
+                          ? `
+                        <div class="tx-hash">
+                          <strong>Transaction Hash:</strong><br>
+                          ${order.txHash}
+                        </div>
+                      `
+                          : ''
+                      }
+                    </div>
+                  </div>
+                `
+                    : ''
+                }
+                ${
+                  order.status === 'confirmed' || order.status === 'failed'
+                    ? `
+                  <div class="detail-row final-status">
+                    <span class="detail-label">Final Status:</span>
+                    <span class="detail-value"><strong>${order.status.toUpperCase()}</strong></span>
+                  </div>
+                `
+                    : ''
+                }
+              </div>
+            `;
+            orderList.appendChild(orderItem);
+          });
+        } catch (error) {
+          console.error('Failed to load order history:', error);
+          addStatusLog('Failed to load order history', 'failed', error.message);
+        }
+      }
+
+      // Health check and load history on page load
+      fetch(`${API_BASE}/health`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status === 'ok') {
+            addStatusLog('Server connected', 'confirmed', 'Backend is running');
+            // Load order history after health check
+            loadOrderHistory();
+            // Connect to queue stats WebSocket
+            connectQueueStatsWebSocket();
+          }
+        })
+        .catch((err) => {
+          addStatusLog(
+            'Server unreachable',
+            'failed',
+            'Make sure the backend is running on port 3000'
+          );
+        });
+    </script>
+  </body>
+</html>
