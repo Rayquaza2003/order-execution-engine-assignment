@@ -12,7 +12,6 @@
 
 import { Queue, Worker, Job } from 'bullmq';
 import { getBullMQRedisConnection } from '../config/redis';
-import { OrderStatus, Order } from '../types/order';
 import { orderService } from '../services/orderService';
 import dotenv from 'dotenv';
 

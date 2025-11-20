@@ -57,7 +57,7 @@ export class MockDexRouter {
    * @param amountIn Amount of input token
    * @returns Quote with price, fee, and expected output
    */
-  async getRaydiumQuote(tokenIn: string, tokenOut: string, amountIn: number): Promise<DexQuote> {
+  async getRaydiumQuote(_tokenIn: string, _tokenOut: string, amountIn: number): Promise<DexQuote> {
     // Simulate network delay (200ms average)
     await sleep(150 + Math.random() * 100);
 
@@ -89,7 +89,7 @@ export class MockDexRouter {
    * @param amountIn Amount of input token
    * @returns Quote with price, fee, and expected output
    */
-  async getMeteoraQuote(tokenIn: string, tokenOut: string, amountIn: number): Promise<DexQuote> {
+  async getMeteoraQuote(_tokenIn: string, _tokenOut: string, amountIn: number): Promise<DexQuote> {
     // Simulate network delay (200ms average)
     await sleep(150 + Math.random() * 100);
 

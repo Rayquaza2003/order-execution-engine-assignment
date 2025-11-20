@@ -10,7 +10,7 @@
  * 5. Status updates via WebSocket
  */
 
-import { v4 as uuidv4 } from 'uuid';
+
 import { OrderRequest, Order, OrderStatus, OrderType, DexQuote } from '../types/order';
 import { createOrder, getOrderById, updateOrderStatus } from '../repositories/orderRepository';
 import { mockDexRouter } from './mockDexRouter';
@@ -197,7 +197,10 @@ class OrderService {
       orderId,
       status,
       message,
-      ...additionalData,
+      selectedDex: additionalData?.selectedDex as any,
+      executionPrice: additionalData?.executionPrice,
+      amountOut: additionalData?.amountOut,
+      txHash: additionalData?.txHash,
     });
   }
 

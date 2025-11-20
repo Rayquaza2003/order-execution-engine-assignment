@@ -20,7 +20,7 @@ export async function registerHealthRoutes(fastify: FastifyInstance) {
    * GET /health
    * Basic health check
    */
-  fastify.get('/health', async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.get('/health', async (_request: FastifyRequest, reply: FastifyReply) => {
     return reply.send({
       status: 'ok',
       timestamp: new Date().toISOString(),
@@ -31,7 +31,7 @@ export async function registerHealthRoutes(fastify: FastifyInstance) {
    * GET /health/detailed
    * Detailed health check with system status
    */
-  fastify.get('/health/detailed', async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.get('/health/detailed', async (_request: FastifyRequest, reply: FastifyReply) => {
     try {
       // Check database
       let dbStatus = 'ok';
@@ -74,7 +74,7 @@ export async function registerHealthRoutes(fastify: FastifyInstance) {
    * GET /api/queue/stats
    * Get detailed queue statistics for monitoring
    */
-  fastify.get('/api/queue/stats', async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.get('/api/queue/stats', async (_request: FastifyRequest, reply: FastifyReply) => {
     try {
       const queueStats = await getQueueStats();
 
@@ -111,7 +111,7 @@ export async function registerHealthRoutes(fastify: FastifyInstance) {
    *   "jobsRemoved": 42
    * }
    */
-  fastify.post('/api/queue/clear', async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.post('/api/queue/clear', async (_request: FastifyRequest, reply: FastifyReply) => {
     try {
       const jobsRemoved = await clearQueue();
 
