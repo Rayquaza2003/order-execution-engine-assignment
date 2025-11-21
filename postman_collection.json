@@ -35,6 +35,37 @@
       ]
     },
     {
+      "name": "Queue Management",
+      "item": [
+        {
+          "name": "Get Queue Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queue/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "queue", "stats"]
+            },
+            "description": "Get detailed queue statistics including active, waiting, completed, and failed jobs"
+          }
+        },
+        {
+          "name": "Clear Queue",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queue/clear",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "queue", "clear"]
+            },
+            "description": "Clear all jobs from the queue (waiting, active, completed, failed)"
+          }
+        }
+      ]
+    },
+    {
       "name": "Orders",
       "item": [
         {
@@ -148,7 +179,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:3000",
+      "value": "https://order-execution-engine-assignment.onrender.com",
       "type": "string"
     },
     {
